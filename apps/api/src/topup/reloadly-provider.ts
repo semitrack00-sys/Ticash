@@ -280,7 +280,7 @@ export class ReloadlyTopUpProvider implements MobileTopUpProvider {
     return token;
   }
 
-  private async request(path: string, init: RequestInit = {}): Promise<ReloadlyDocument> {
+  private async request(path: string, init: RequestInit = {}, retryCountryLookup = true): Promise<ReloadlyDocument> {
     const token = await this.accessToken();
     const operation: ReloadlyDiagnostic['operation'] =
       path === 'countries' ? 'COUNTRIES' :
@@ -334,6 +334,12 @@ export class ReloadlyTopUpProvider implements MobileTopUpProvider {
         responseContentType: safeResponseContentType(response),
         durationMs: Date.now() - startedAt,
       });
+      if (response.status === 401) {
+        if (this.token?.value === token) this.token = undefined;
+        if (retryCountryLookup && path === 'countries' && (init.method ?? 'GET') === 'GET') {
+          return this.request(path, init, false);
+        }
+      }
       throw new MobileTopUpError(`RELOADLY_${code}`, 'Reloadly rejected the recharge request', response.status >= 500 ? 502 : 400);
     }
     return body;

@@ -406,3 +406,18 @@ describe('Reloadly Sandbox top-up provider', () => {
     );
   });
 });
+
+describe('Reloadly country lookup token recovery', () => {
+  it.each([200, 401])('refreshes only once when the retry returns %i', async status => {
+    const fetcher = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(json({ access_token: 'first', expires_in: 3600 }))
+      .mockResolvedValueOnce(json({}, 401))
+      .mockResolvedValueOnce(json({ access_token: 'second', expires_in: 3600 }))
+      .mockResolvedValueOnce(json([], status));
+    const lookup = new ReloadlyTopUpProvider(config, fetcher).listCountries();
+    if (status === 200) await expect(lookup).resolves.toEqual([]);
+    else await expect(lookup).rejects.toThrow();
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(new Headers(fetcher.mock.calls[3]?.[1]?.headers).get('Authorization')).toBe('Bearer second');
+  });
+});

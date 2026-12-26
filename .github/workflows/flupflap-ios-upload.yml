@@ -91,8 +91,9 @@ jobs:
           printf '%s' "$ASC_PRIVATE_KEY" > "$API_PRIVATE_KEYS_DIR/AuthKey_$ASC_KEY_ID.p8"
           unset ASC_PRIVATE_KEY
           ipa=$(find signed-ipa -maxdepth 1 -name '*.ipa' -print -quit)
-          xcrun altool --validate-app --type ios --file "$ipa" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
-          xcrun altool --upload-app --type ios --file "$ipa" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          # Supply the registered app ID explicitly for altool app lookup.
+          xcrun altool --validate-app --apple-id 6826289851 --type ios --file "$ipa" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          xcrun altool --upload-app --apple-id 6826289851 --type ios --file "$ipa" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
       - name: Remove temporary upload files
         if: always()
         run: rm -rf "$RUNNER_TEMP/flupflap-upload-key" "$RUNNER_TEMP/upload-entitlements.plist" signed-ipa verified-app

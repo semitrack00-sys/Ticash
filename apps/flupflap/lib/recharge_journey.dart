@@ -276,8 +276,9 @@ class RechargeJourney extends ChangeNotifier {
         const [
           'TOPUP_PROVIDERS_UNAVAILABLE',
           'RELOADLY_UNAVAILABLE',
-        ].contains(data['code']))
+        ].contains(data['code'])) {
       return 'catalogUnavailable';
+    }
     final key = safeError(e);
     if (key != 'requestFailed') return key;
     if (e is DioException && e.response == null) return 'networkUnavailable';
@@ -371,7 +372,10 @@ class RechargeJourney extends ChangeNotifier {
     if (availability?.recurringRechargeEnabled == true && !guest()) {
       try {
         final list = await client.recurringSchedules();
-        if (_current(v)) recurringSchedules = list;
+        if (_current(v)) {
+          recurringSchedules = list;
+          _emit();
+        }
       } catch (_) {
         /* Optional schedules never block a new recharge. */
       }

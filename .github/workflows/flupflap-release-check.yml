@@ -1,0 +1,36 @@
+name: FlupFlap release verification checks
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/flupflap-release*.yml'
+      - 'tools/flupflap_android_release.py'
+      - 'tools/test_flupflap_android_release.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flupflap-release*.yml'
+      - 'tools/flupflap_android_release.py'
+      - 'tools/test_flupflap_android_release.py'
+
+permissions:
+  contents: read
+
+jobs:
+  signature-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+      - name: Install public signing verification tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
+      - name: Verify matching, mismatched and tampered signed fixtures
+        run: python3 -m unittest discover -s tools -p 'test_flupflap_android_release.py' -v

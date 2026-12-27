@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp, resetStore } from '../src/app.js';
+import { ReloadlyTopUpProvider } from '../src/topup/reloadly-provider.js';
 import { GlobalRechargeProviderRouter } from '../src/topup/provider-router.js';
 import { encodeOperatorId, decodeOperatorId, SLOT_SIZE, decodeTransactionReference } from '../src/topup/provider-identity.js';
 import { MobileTopUpService, productsFromOperator } from '../src/topup/service.js';
@@ -34,6 +35,33 @@ describe('global recharge identity', () => {
   it.each([0, -1, 1.2, NaN, Infinity, SLOT_SIZE])('rejects invalid raw operator ID %s', id => expect(() => encodeOperatorId('DTONE', id)).toThrow(MobileTopUpError));
 });
 describe('provider catalog routing', () => {
+  it.each(['sandbox', 'production'] as const)('keeps rejected %s Reloadly credentials a sanitized catalog outage', async environment => {
+    const diagnostic = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const fetcher = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+        errorCode: 'INVALID_CREDENTIALS', message: 'PRIVATE_PROVIDER_RESPONSE',
+      }), { status: 401, headers: { 'Content-Type': 'application/json' } }));
+      const provider = new ReloadlyTopUpProvider({ ...config, environment,
+        clientId: 'private-fixture-id', clientSecret: 'private-fixture-secret',
+        airtimeBaseUrl: environment === 'production' ? 'https://topups.reloadly.com' : config.airtimeBaseUrl,
+      }, fetcher);
+      const router = new GlobalRechargeProviderRouter([['RELOADLY', provider]], environment === 'production' ? 'PRODUCTION' : 'SANDBOX');
+      for (const read of [() => router.listCountries(), () => router.listOperators('HT')]) {
+        await expect(read()).rejects.toMatchObject({ code: 'TOPUP_PROVIDERS_UNAVAILABLE', statusCode: 502 });
+      }
+      expect(diagnostic).toHaveBeenCalledWith('Reloadly diagnostics', expect.objectContaining({
+        operation: 'OAUTH_TOKEN', failureCategory: 'OAUTH_REJECTED',
+        providerHttpStatus: 401, providerErrorCode: 'INVALID_CREDENTIALS',
+      }));
+      const logs = JSON.stringify(diagnostic.mock.calls);
+      for (const secret of ['private-fixture-id', 'private-fixture-secret', 'PRIVATE_PROVIDER_RESPONSE']) {
+        expect(logs).not.toContain(secret);
+      }
+      // Failed authentication must never proceed to catalog or delivery calls.
+      expect(fetcher.mock.calls).toHaveLength(2);
+      expect(fetcher.mock.calls.every(([url]) => String(url) === config.authUrl)).toBe(true);
+    } finally { diagnostic.mockRestore(); }
+  });
   it.each([false, true])('includes DT One in application routing only when enabled: %s', async enabled => {
     vi.stubEnv('DTONE_ENABLED', String(enabled)); vi.stubEnv('DTONE_API_KEY', 'fixture-key'); vi.stubEnv('DTONE_API_SECRET', 'fixture-secret');
     vi.stubEnv('DTONE_BASE_URL', 'https://preprod-dvs-api.dtone.com/v1'); vi.stubEnv('DING_ENABLED', 'false');

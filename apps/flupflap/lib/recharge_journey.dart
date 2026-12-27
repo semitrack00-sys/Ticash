@@ -217,8 +217,6 @@ class RechargeJourney extends ChangeNotifier {
       'TOPUP_QUOTE_EXPIRED' ||
       'TOPUP_QUOTE_ALREADY_USED' ||
       'TOPUP_QUOTE_NOT_FOUND' => 'quoteExpired',
-      'TOPUP_PROVIDERS_UNAVAILABLE' ||
-      'RELOADLY_UNAVAILABLE' => 'catalogUnavailable',
       'INVALID_TOKEN' || 'INVALID_REFRESH_TOKEN' => 'sessionExpired',
       'TOPUP_CATALOG_CHANGED' || 'TOPUP_QUOTE_CHANGED' => 'catalogChanged',
       'BILLING_COUNTRY_REQUIRED' => 'billingRequired',
@@ -273,6 +271,13 @@ class RechargeJourney extends ChangeNotifier {
 
   bool _current(int revision) => !_disposed && revision == _revision;
   String _readError(Object e, String fallback) {
+    final data = e is DioException ? e.response?.data : null;
+    if (data is Map &&
+        const [
+          'TOPUP_PROVIDERS_UNAVAILABLE',
+          'RELOADLY_UNAVAILABLE',
+        ].contains(data['code']))
+      return 'catalogUnavailable';
     final key = safeError(e);
     if (key != 'requestFailed') return key;
     if (e is DioException && e.response == null) return 'networkUnavailable';
@@ -298,9 +303,12 @@ class RechargeJourney extends ChangeNotifier {
         _countriesLoaded = false;
         _initialHistoryChecked = false;
       }
-      final status =
+      final MobileTopUpAvailability status =
           availability ??
-          await _load(client.topups.availability, 'rechargeUnavailable');
+          await _load<MobileTopUpAvailability>(
+            client.topups.availability,
+            'rechargeUnavailable',
+          );
       if (!_current(v)) return;
       availability = status;
       if (!_initialHistoryChecked) {
@@ -325,7 +333,10 @@ class RechargeJourney extends ChangeNotifier {
       initialized = true;
     });
     // Optional account conveniences cannot hold catalog initialization open.
-    if (!_disposed && initialized) unawaited(retryRecipients());
+    if (!_disposed && initialized) {
+      unawaited(retryRecipients());
+      unawaited(_loadRecurringSchedules());
+    }
   }
 
   Future<void> retryRecipients() {
@@ -353,6 +364,10 @@ class RechargeJourney extends ChangeNotifier {
         _emit();
       }
     }
+  }
+
+  Future<void> _loadRecurringSchedules() async {
+    final v = _revision;
     if (availability?.recurringRechargeEnabled == true && !guest()) {
       try {
         final list = await client.recurringSchedules();

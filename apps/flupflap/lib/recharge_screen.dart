@@ -380,6 +380,13 @@ class _RechargeJourneyScreenState extends State<RechargeJourneyScreen>
           if (!j.busy && !j.locked) continueDestination();
         },
       ),
+      if (j.recipientsError != null) ...[
+        Text(context.ft(j.recipientsError!)),
+        TextButton(
+          onPressed: j.recipientsLoading ? null : j.retryRecipients,
+          child: Text(context.ft('retryRecipients')),
+        ),
+      ],
       if (j.recipients.isNotEmpty)
         ExpansionTile(
           title: Text(context.ft('saved')),
@@ -401,7 +408,11 @@ class _RechargeJourneyScreenState extends State<RechargeJourneyScreen>
         ),
       button(
         'continue',
-        j.busy || j.locked || j.country == null || phone.text.trim().isEmpty
+        j.busy ||
+                j.locked ||
+                !j.initialized ||
+                j.country == null ||
+                phone.text.trim().isEmpty
             ? null
             : continueDestination,
       ),
@@ -820,16 +831,30 @@ class _RechargeJourneyScreenState extends State<RechargeJourneyScreen>
 
   Widget payment() => card([
     const Icon(Icons.lock_outline, size: 40),
-    if (j.error == 'emailVerificationRequired' || j.error == 'rechargeRestricted')
-      TextButton(onPressed:()=>context.go('/account'),child:Text(context.ft('openAccount'))),
+    if (j.error == 'emailVerificationRequired' ||
+        j.error == 'rechargeRestricted')
+      TextButton(
+        onPressed: () => context.go('/account'),
+        child: Text(context.ft('openAccount')),
+      ),
     Text(
-      context.ft(j.hosted == null && j.result == null ? 'paymentStatusUnknown' : 'pendingPayment'),
+      context.ft(
+        j.hosted == null && j.result == null
+            ? 'paymentStatusUnknown'
+            : 'pendingPayment',
+      ),
       style: Theme.of(context).textTheme.headlineSmall,
     ),
     if (j.canContinueCheckout)
       continuePayment()
     else
-      Text(context.ft(j.hosted == null && j.result == null ? 'paymentUnknownHelp' : 'pendingRecoveryHelp')),
+      Text(
+        context.ft(
+          j.hosted == null && j.result == null
+              ? 'paymentUnknownHelp'
+              : 'pendingRecoveryHelp',
+        ),
+      ),
     if (j.hosted == null && j.result == null && j.canRetryPayment)
       button('retrySame', j.busy ? null : j.retryPayment),
     refreshPayment(),
@@ -1133,11 +1158,23 @@ class _RechargeJourneyScreenState extends State<RechargeJourneyScreen>
                       semanticsLabel: context.ft(j.error ?? uiError!),
                     ),
                   ),
-                if (const ['rechargeLimitReached', 'paymentAttemptLimit', 'paymentCardLimit', 'rechargeRestricted', 'deviceRestricted', 'deviceAccountLimit'].contains(j.error))
+                if (const [
+                  'rechargeLimitReached',
+                  'paymentAttemptLimit',
+                  'paymentCardLimit',
+                  'rechargeRestricted',
+                  'deviceRestricted',
+                  'deviceAccountLimit',
+                ].contains(j.error))
                   PurchaseAccessNotice(info: j.purchaseAccess),
-                if ((j.error == 'emailVerificationRequired' || j.error == 'rechargeRestricted') &&
-                    j.step != RechargeStep.payment && j.step != RechargeStep.recovery)
-                  TextButton(onPressed: () => context.go('/account'), child: Text(context.ft('openAccount'))),
+                if ((j.error == 'emailVerificationRequired' ||
+                        j.error == 'rechargeRestricted') &&
+                    j.step != RechargeStep.payment &&
+                    j.step != RechargeStep.recovery)
+                  TextButton(
+                    onPressed: () => context.go('/account'),
+                    child: Text(context.ft('openAccount')),
+                  ),
                 if (j.notice != null &&
                     !(j.notice == 'promotionApplied' &&
                         j.step == RechargeStep.product))
@@ -1150,6 +1187,16 @@ class _RechargeJourneyScreenState extends State<RechargeJourneyScreen>
                     !j.busy &&
                     !j.locked)
                   button('retry', j.initialize),
+                if (!widget.history &&
+                    !widget.returnOnly &&
+                    j.initialized &&
+                    !j.busy &&
+                    !j.locked &&
+                    j.error != null &&
+                    j.step == RechargeStep.product &&
+                    j.operator != null &&
+                    j.products.isEmpty)
+                  button('retry', () => j.selectOperator(j.operator!)),
                 if (widget.history) ...[
                   if (j.history.isEmpty) Text(context.ft('emptyHistory')),
                   for (final r in j.history) ...[

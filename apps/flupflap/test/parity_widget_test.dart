@@ -56,6 +56,26 @@ Widget shell(Widget child, {AppLanguage language = AppLanguage.english}) =>
       ),
     );
 void main() {
+  testWidgets('catalog outage shows meaningful Retry and preserves entered phone', (t) async {
+    t.platformDispatcher.localesTestValue = [const Locale('fr', 'HT')];
+    addTearDown(t.platformDispatcher.clearLocalesTestValue);
+    final (adapter, _, j) = fixture();
+    adapter.failedRead = '/countries';
+    await t.pumpWidget(shell(RechargeJourneyScreen(journey: j)));
+    await t.pumpAndSettle();
+    expect(find.text(flupFlapStrings['en']!['catalogUnavailable']!), findsOneWidget);
+    await t.enterText(find.byKey(const ValueKey('destination-phone')), '37000000');
+    expect(j.phone, '+50937000000');
+    adapter.failedRead = null;
+    await press(t, find.text('Retry'));
+    expect(j.initialized, true);
+    expect(j.country, 'HT');
+    expect(j.phone, '+50937000000');
+    expect(find.text('37000000'), findsOneWidget);
+    expect(adapter.requests.where((r) => r.method != 'GET'), isEmpty);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('national destination digits reach operator lookup as E.164', (
     t,
   ) async {

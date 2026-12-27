@@ -55,6 +55,9 @@ class ParityAdapter implements HttpClientAdapter {
   String responseTransactionId = txnId;
   String? cancelCode, failureCode;
   bool failStatus = false, failHistory = false;
+  String? failedRead;
+  int readFailureStatus = 502;
+  Future<void>? recipientsGate;
   bool attemptFound = false;
   String? paymentErrorCode;
   int paymentErrorStatus = 403;
@@ -140,6 +143,15 @@ class ParityAdapter implements HttpClientAdapter {
     Future<void>? cancel,
   ) async {
     requests.add(o);
+    if (failedRead != null && o.path.endsWith(failedRead!)) {
+      return ResponseBody.fromString(
+        jsonEncode({'code': 'TOPUP_PROVIDERS_UNAVAILABLE'}),
+        readFailureStatus,
+        headers: {
+          Headers.contentTypeHeader: [Headers.jsonContentType],
+        },
+      );
+    }
     Object data;
     int code = 200;
     final op = {
@@ -161,6 +173,7 @@ class ParityAdapter implements HttpClientAdapter {
         ],
       };
     } else if (o.path.endsWith('/recipients')) {
+      await recipientsGate;
       data = {'recipients': []};
     } else if (o.path.endsWith('/operators/detect')) {
       data = {'operator': op};
@@ -319,6 +332,103 @@ Future<void> reviewed(RechargeJourney j, {String product = 'fixed'}) async {
 }
 
 void main() {
+  test(
+    'production catalog 502 retries countries only and keeps destination',
+    () async {
+      final (a, _, j) = fixture();
+      a.failedRead = '/countries';
+      await j.initialize();
+      expect(j.initialized, false);
+      expect(j.error, 'catalogUnavailable');
+      j.destination(code: 'HT', number: '+50937000000');
+      final before = a.requests.length;
+      a.failedRead = null;
+      await j.initialize();
+      expect(j.initialized, true);
+      expect(j.country, 'HT');
+      expect(j.phone, '+50937000000');
+      expect(
+        a.requests
+            .skip(before)
+            .any(
+              (r) =>
+                  r.path.endsWith('/status') ||
+                  r.path.endsWith('/transactions'),
+            ),
+        false,
+      );
+      expect(a.requests.where((r) => r.method != 'GET'), isEmpty);
+    },
+  );
+
+  test(
+    'optional recipients never block initialization and retry only recipients',
+    () async {
+      final (a, _, j) = fixture(guest: false);
+      final gate = Completer<void>();
+      a.recipientsGate = gate.future;
+      await j.initialize();
+      expect(j.initialized, true);
+      expect(j.busy, false);
+      j.destination(code: 'HT', number: '+50937000000');
+      gate.complete();
+      await j.retryRecipients();
+      a.failedRead = '/recipients';
+      await j.retryRecipients();
+      expect(j.recipientsError, 'recipientsUnavailable');
+      expect(j.initialized, true);
+      final before = a.requests.length;
+      a.failedRead = null;
+      await j.retryRecipients();
+      expect(j.recipientsError, isNull);
+      expect(a.requests.skip(before).map((r) => r.path).toList(), [
+        '/flupflap/mobile-topups/recipients',
+      ]);
+      expect(j.country, 'HT');
+      expect(j.phone, '+50937000000');
+      expect(a.requests.where((r) => r.method != 'GET'), isEmpty);
+    },
+  );
+
+  test(
+    'optional recipient failure cannot unlock failed history verification',
+    () async {
+      final (a, _, j) = fixture();
+      a.failHistory = true;
+      a.failedRead = '/recipients';
+      await j.initialize();
+      await j.retryRecipients();
+      expect(j.locked, true);
+      expect(j.canPay, false);
+      expect(j.canReview, false);
+      expect(j.step, RechargeStep.recovery);
+      expect(a.requests.where((r) => r.method != 'GET'), isEmpty);
+    },
+  );
+
+  test(
+    'product read retry preserves phone and never reserves payment',
+    () async {
+      final (a, _, j) = fixture();
+      await j.initialize();
+      j.destination(code: 'HT', number: '+50937000000');
+      a.failedRead = '/products';
+      await j.continueDestination();
+      expect(j.error, 'catalogUnavailable');
+      final before = a.requests.length;
+      a.failedRead = null;
+      await j.selectOperator(j.operator!);
+      expect(j.products, isNotEmpty);
+      expect(j.phone, '+50937000000');
+      expect(j.country, 'HT');
+      expect(a.requests.skip(before).map((r) => r.path).toList(), [
+        '/flupflap/mobile-topups/operators/9/products',
+      ]);
+      expect(a.requests.where((r) => r.method != 'GET'), isEmpty);
+    },
+  );
+
+
   for (final mode in CheckoutMode.values) {
     test('backend $mode gates required', () {
       final live = mode == CheckoutMode.stripeLive;

@@ -22,6 +22,10 @@ extension FlupFlapTranslations on BuildContext {
 
 const Map<String, Map<String, String>> flupFlapStrings = {
   "en": {
+    "Created": "Created",
+    "historyStatusChecked": "The latest available order status has been loaded.",
+    "historyStatusUnavailable": "Could not check this order. Retry Check status. Do not start another payment while its outcome is unresolved.",
+
     "catalogUnavailable": "Recharge countries and operators are temporarily unavailable. Please retry.",
     "sessionExpired": "Your session has expired. Please sign in again.",
     "networkUnavailable": "Check your internet connection and retry. Your recharge details are saved.",
@@ -360,6 +364,10 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "Email": "Email",
   },
   "ht": {
+    "Created": "Kreye",
+    "historyStatusChecked": "Dènye estati kòmand ki disponib la chaje.",
+    "historyStatusUnavailable": "Nou pa kapab verifye kòmand sa a. Eseye Verifye estati ankò. Pa fè yon lòt peman pandan rezilta a poko konfime.",
+
     "catalogUnavailable":
         "Peyi ak operatè yo pa disponib pou kounye a. Eseye ankò.",
     "sessionExpired": "Sesyon ou ekspire. Konekte ankò.",
@@ -700,6 +708,10 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "Email": "Imèl",
   },
   "fr": {
+    "Created": "Créé",
+    "historyStatusChecked": "Le dernier statut disponible de la commande a été chargé.",
+    "historyStatusUnavailable": "Impossible de vérifier cette commande. Réessayez Vérifier le statut. Ne lancez pas un autre paiement tant que son résultat reste inconnu.",
+
     "catalogUnavailable":
         "Les pays et opérateurs sont temporairement indisponibles. Réessayez.",
     "sessionExpired": "Votre session a expiré. Reconnectez-vous.",
@@ -1040,6 +1052,10 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "Email": "E-mail",
   },
   "es": {
+    "Created": "Creado",
+    "historyStatusChecked": "Se ha cargado el último estado disponible del pedido.",
+    "historyStatusUnavailable": "No se pudo consultar este pedido. Reintente Comprobar estado. No inicie otro pago mientras su resultado siga sin confirmarse.",
+
     "catalogUnavailable": "Los países y operadores no están disponibles temporalmente. Reintente.",
     "sessionExpired": "Su sesión ha caducado. Inicie sesión de nuevo.",
     "networkUnavailable":
@@ -1375,6 +1391,10 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "Email": "Correo electrónico",
   },
   "pt": {
+    "Created": "Criado",
+    "historyStatusChecked": "O estado mais recente disponível do pedido foi carregado.",
+    "historyStatusUnavailable": "Não foi possível consultar este pedido. Tente Verificar estado novamente. Não inicie outro pagamento enquanto o resultado estiver por confirmar.",
+
     "catalogUnavailable": "Países e operadoras estão temporariamente indisponíveis. Tente novamente.",
     "sessionExpired": "Sua sessão expirou. Entre novamente.",
     "networkUnavailable": "Verifique sua conexão e tente novamente. Os dados da recarga foram preservados.",

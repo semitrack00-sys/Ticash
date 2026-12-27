@@ -879,6 +879,12 @@ class _RechargeJourneyScreenState extends State<RechargeJourneyScreen>
   ]);
   Widget receipt(RechargeResult r, {bool historical = false}) {
     final d = r.data;
+    final updatedAt = d['updatedAt'] is String
+        ? DateTime.tryParse(d['updatedAt'] as String)
+        : null;
+    final createdAt = d['createdAt'] is String
+        ? DateTime.tryParse(d['createdAt'] as String)
+        : null;
     final state =
         [
           'PENDING',
@@ -962,11 +968,10 @@ class _RechargeJourneyScreenState extends State<RechargeJourneyScreen>
       if (d['receiverDiscrepancy'] == true)
         Text(context.ft('receiverMismatch')),
       if (r.id != null) row('Reference', r.id!),
-      if (d['createdAt'] is String &&
-          DateTime.tryParse(d['createdAt'] as String) != null)
+      if (updatedAt != null || createdAt != null)
         row(
-          'Updated',
-          DateTime.parse(d['createdAt'] as String).toLocal().toString(),
+          updatedAt != null ? 'Updated' : 'Created',
+          (updatedAt ?? createdAt!).toLocal().toString(),
         ),
       if (reason != null) Text(context.ft(reason)),
       if (r.status == 'DELIVERED' &&
@@ -1023,6 +1028,15 @@ class _RechargeJourneyScreenState extends State<RechargeJourneyScreen>
         ],
       ],
       if (!r.terminal) Text(context.ft('pendingNotice')),
+      if (historical && !r.terminal && r.id != null)
+        OutlinedButton.icon(
+          key: ValueKey('receipt-refresh-${r.id}'),
+          icon: const Icon(Icons.refresh),
+          label: Text(context.ft('refresh')),
+          onPressed: j.busy
+              ? null
+              : () => j.refreshHistoryTransaction(r.id!),
+        ),
       if (!historical && !r.terminal && j.canContinueCheckout)
         continuePayment(),
       if (!historical) refreshPayment(),

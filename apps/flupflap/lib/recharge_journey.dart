@@ -1173,6 +1173,26 @@ class RechargeJourney extends ChangeNotifier {
     final list = await client.history();
     if (_current(v)) history = list;
   });
+
+  Future<void> refreshHistoryTransaction(String id) => _run((v) async {
+    notice = null;
+    if (!history.any((item) => item.id == id)) {
+      throw const FormatException('Unknown receipt');
+    }
+    final updated = await _load(
+      () => client.transaction(id),
+      'historyStatusUnavailable',
+    );
+    if (!_current(v)) return;
+    if (updated.id != id) {
+      throw const FormatException('Transaction mismatch');
+    }
+    // Refresh only this receipt. Never reopen checkout, cancel a reservation,
+    // or change an active attempt's key, result or recovery lock from History.
+    _updateHistory(updated);
+    notice = 'historyStatusChecked';
+  });
+
   Future<void> repeat(RechargeResult prior) => _run((v) async {
     if (locked || prior.id == null || !prior.terminal) {
       throw StateError('Unresolved recharge');

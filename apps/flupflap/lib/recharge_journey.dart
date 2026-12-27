@@ -7,6 +7,11 @@ import 'package:ticash_recharge_core/models/mobile_top_up.dart';
 import 'checkout_contract.dart';
 import 'purchase_access.dart';
 
+class _RechargeLoadFailure implements Exception {
+  const _RechargeLoadFailure(this.key);
+  final String key;
+}
+
 enum RechargeStep { destination, product, review, payment, recovery, result }
 
 enum RechargeAmountIssue {
@@ -44,6 +49,11 @@ class RechargeJourney extends ChangeNotifier {
   List<RecurringRechargeSchedule> recurringSchedules = [];
   String? country, billingCountry, recipientId, error, notice;
   PurchaseAccessInfo? purchaseAccess;
+  String? recipientsError;
+  bool recipientsLoading = false;
+  Future<void>? _recipientsFlight;
+  bool _countriesLoaded = false, _initialHistoryChecked = false;
+
   String phone = '', amount = '', nickname = '';
   int? recurringIntervalDays;
   bool internet = false;
@@ -197,13 +207,19 @@ class RechargeJourney extends ChangeNotifier {
   }
 
   String safeError(Object e) {
+    if (e is _RechargeLoadFailure) return e.key;
     final data = e is DioException ? e.response?.data : null;
     final code = data is Map ? data['code'] : null;
-    purchaseAccess = data is Map ? PurchaseAccessInfo.parse(data['purchaseAccess']) : null;
+    purchaseAccess = data is Map
+        ? PurchaseAccessInfo.parse(data['purchaseAccess'])
+        : null;
     return switch (code) {
       'TOPUP_QUOTE_EXPIRED' ||
       'TOPUP_QUOTE_ALREADY_USED' ||
       'TOPUP_QUOTE_NOT_FOUND' => 'quoteExpired',
+      'TOPUP_PROVIDERS_UNAVAILABLE' ||
+      'RELOADLY_UNAVAILABLE' => 'catalogUnavailable',
+      'INVALID_TOKEN' || 'INVALID_REFRESH_TOKEN' => 'sessionExpired',
       'TOPUP_CATALOG_CHANGED' || 'TOPUP_QUOTE_CHANGED' => 'catalogChanged',
       'BILLING_COUNTRY_REQUIRED' => 'billingRequired',
       'EMAIL_VERIFICATION_REQUIRED' => 'emailVerificationRequired',
@@ -256,26 +272,96 @@ class RechargeJourney extends ChangeNotifier {
   }
 
   bool _current(int revision) => !_disposed && revision == _revision;
-  Future<void> initialize() => _run((v) async {
-    final status = await client.topups.availability();
-    if (!_current(v)) return;
-    availability = status;
-    await _checkHistory(v);
-    if (!_current(v)) return;
-    countries = await client.topups.countries();
-    recipients = await client.topups.recipients();
-    payments = await client.methods(status);
-    if (status.recurringRechargeEnabled && !guest()) {
-      try {
-        recurringSchedules = await client.recurringSchedules();
-      } catch (_) {
-        recurringSchedules = [];
-      }
-    } else {
-      recurringSchedules = [];
+  String _readError(Object e, String fallback) {
+    final key = safeError(e);
+    if (key != 'requestFailed') return key;
+    if (e is DioException && e.response == null) return 'networkUnavailable';
+    return fallback;
+  }
+
+  Future<T> _load<T>(Future<T> Function() read, String fallback) async {
+    try {
+      return await read();
+    } catch (e) {
+      throw _RechargeLoadFailure(_readError(e, fallback));
     }
-    if (_current(v)) initialized = true;
-  });
+  }
+
+  Future<void> initialize() async {
+    await _run((v) async {
+      // A deliberate refresh revalidates the payment environment. A failed
+      // initialization resumes at the missing read without discarding drafts.
+      if (initialized) {
+        initialized = false;
+        availability = null;
+        payments = null;
+        _countriesLoaded = false;
+        _initialHistoryChecked = false;
+      }
+      final status =
+          availability ??
+          await _load(client.topups.availability, 'rechargeUnavailable');
+      if (!_current(v)) return;
+      availability = status;
+      if (!_initialHistoryChecked) {
+        await _checkHistory(v);
+        if (!_current(v)) return;
+        _initialHistoryChecked = !_historyCheckRequired;
+      }
+      if (!_countriesLoaded) {
+        final list = await _load(client.topups.countries, 'catalogUnavailable');
+        if (!_current(v)) return;
+        countries = list;
+        _countriesLoaded = true;
+      }
+      if (payments == null) {
+        final methods = await _load(
+          () => client.methods(status),
+          'paymentsUnavailable',
+        );
+        if (!_current(v)) return;
+        payments = methods;
+      }
+      initialized = true;
+    });
+    // Optional account conveniences cannot hold catalog initialization open.
+    if (!_disposed && initialized) unawaited(retryRecipients());
+  }
+
+  Future<void> retryRecipients() {
+    if (_disposed) return Future.value();
+    return _recipientsFlight ??= _loadOptionalRecipients().whenComplete(
+      () => _recipientsFlight = null,
+    );
+  }
+
+  Future<void> _loadOptionalRecipients() async {
+    final v = _revision;
+    recipientsLoading = true;
+    _emit();
+    try {
+      final list = await client.topups.recipients();
+      if (_current(v)) {
+        recipients = list;
+        recipientsError = null;
+      }
+    } catch (_) {
+      if (_current(v)) recipientsError = 'recipientsUnavailable';
+    } finally {
+      if (!_disposed) {
+        recipientsLoading = false;
+        _emit();
+      }
+    }
+    if (availability?.recurringRechargeEnabled == true && !guest()) {
+      try {
+        final list = await client.recurringSchedules();
+        if (_current(v)) recurringSchedules = list;
+      } catch (_) {
+        /* Optional schedules never block a new recharge. */
+      }
+    }
+  }
 
   Future<void> _checkHistory(int v) async {
     _checkingHistory = true;
@@ -287,7 +373,7 @@ class RechargeJourney extends ChangeNotifier {
     } catch (e) {
       if (_current(v)) {
         step = RechargeStep.recovery;
-        error = safeError(e);
+        error = _readError(e, 'historyVerificationUnavailable');
       }
     } finally {
       _checkingHistory = false;
@@ -516,14 +602,19 @@ class RechargeJourney extends ChangeNotifier {
   }
 
   Future<void> continueDestination() => _run((v) async {
-    if (country == null ||
+    if (!initialized ||
+        locked ||
+        country == null ||
         !countries.any((c) => c.code == country) ||
         !RegExp(r'^\+[1-9][0-9]{6,14}$')
             .hasMatch(phone.replaceAll(RegExp(r'[\s().-]'), ''))) {
       throw const FormatException('Invalid destination');
     }
     phone = phone.replaceAll(RegExp(r'[\s().-]'), '');
-    final list = await client.topups.operators(country!);
+    final list = await _load(
+      () => client.topups.operators(country!),
+      'catalogUnavailable',
+    );
     MobileTopUpOperator? detected;
     try {
       detected = await client.topups.detectOperator(
@@ -550,7 +641,10 @@ class RechargeJourney extends ChangeNotifier {
     _invalidateQuote();
     step = RechargeStep.product;
     if (operator != null) {
-      final catalog = await client.topups.products(country!, operator!.id);
+      final catalog = await _load(
+        () => client.topups.products(country!, operator!.id),
+        'catalogUnavailable',
+      );
       if (_current(v)) _setProducts(catalog);
     }
   });
@@ -565,7 +659,10 @@ class RechargeJourney extends ChangeNotifier {
     products = [];
     amount = '';
     _invalidateQuote();
-    final list = await client.topups.products(country!, value.id);
+    final list = await _load(
+      () => client.topups.products(country!, value.id),
+      'catalogUnavailable',
+    );
     if (_current(v)) _setProducts(list);
   });
   void selectProduct(MobileTopUpProduct value) {
@@ -859,7 +956,8 @@ class RechargeJourney extends ChangeNotifier {
       if (recovering) {
         await _checkHistory(v);
         if (_current(v)) {
-          initialized = availability != null && payments != null;
+          initialized =
+              availability != null && payments != null && _countriesLoaded;
           _emit();
         }
         return;
@@ -952,7 +1050,8 @@ class RechargeJourney extends ChangeNotifier {
         _resetDestination();
         notice = 'cancelledStartNew';
       }
-      initialized = availability != null && payments != null;
+      initialized =
+          availability != null && payments != null && _countriesLoaded;
     } finally {
       _cancelling = false;
       if (locked) _schedule();

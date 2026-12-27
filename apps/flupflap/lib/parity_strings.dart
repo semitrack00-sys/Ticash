@@ -22,6 +22,15 @@ extension FlupFlapTranslations on BuildContext {
 
 const Map<String, Map<String, String>> flupFlapStrings = {
   "en": {
+    "catalogUnavailable": "Recharge countries and operators are temporarily unavailable. Please retry.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "networkUnavailable": "Check your internet connection and retry. Your recharge details are saved.",
+    "rechargeUnavailable": "Recharge is temporarily unavailable. Please retry.",
+    "paymentsUnavailable": "Payment methods could not be verified. Please retry before continuing.",
+    "historyVerificationUnavailable": "Transaction history could not be verified. Retry the history check before starting a new recharge.",
+    "recipientsUnavailable": "Saved recipients could not be loaded. You can still enter a new number.",
+    "retryRecipients": "Retry saved recipients",
+
     "continueToPayment": "Continue to Payment",
     "transactionFee": "Transaction fee",
     "totalToPay": "Total to pay",
@@ -158,7 +167,8 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "catalogChanged":
         "Catalog changed. Reload products and review a fresh quote.",
     "billingRequired": "Select a billing country before payment.",
-    "emailVerificationRequired": "Verify your email in Account before purchasing.",
+    "emailVerificationRequired":
+        "Verify your email in Account before purchasing.",
     "rechargeRestricted": "Purchases are restricted on this account. Contact support to review the restriction. Existing payment history and status remain available.",
     "openAccount": "Open Account",
     "deviceRestricted": "This device is linked to an account under review. Contact FlupFlap support.",
@@ -167,7 +177,8 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "rechargeLimitReached": "Purchase limit reached. Failed and cancelled attempts also count. Try again later or contact support.",
     "purchaseResetsAt": "Estimated purchase access: {time}",
     "purchaseTimeRemaining": "Time remaining: {time}",
-    "purchaseWaitEnded": "The estimated wait has ended. Try again to check access.",
+    "purchaseWaitEnded":
+        "The estimated wait has ended. Try again to check access.",
     "purchaseEstimateConditions": "Applies to airtime and internet bundles. Based on current activity and purchase total; new activity or an account review can change this estimate. No payment starts automatically.",
     "purchaseReviewRequired": "This restriction has no automatic reset time. Contact support for an account review.",
     "purchaseReduceAmount": "Reduce the purchase total, including fees. Waiting alone will not unlock this amount.",
@@ -349,6 +360,17 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "Email": "Email",
   },
   "ht": {
+    "catalogUnavailable":
+        "Peyi ak operatè yo pa disponib pou kounye a. Eseye ankò.",
+    "sessionExpired": "Sesyon ou ekspire. Konekte ankò.",
+    "networkUnavailable": "Tcheke koneksyon entènèt ou epi eseye ankò. Enfòmasyon rechaj ou yo konsève.",
+    "rechargeUnavailable": "Rechaj pa disponib pou kounye a. Eseye ankò.",
+    "paymentsUnavailable":
+        "Nou pa t kapab verifye mwayen peman yo. Eseye ankò anvan ou kontinye.",
+    "historyVerificationUnavailable": "Nou pa t kapab verifye istorik tranzaksyon yo. Eseye verifye l ankò anvan yon nouvo rechaj.",
+    "recipientsUnavailable": "Nou pa t kapab chaje benefisyè anrejistre yo. Ou ka toujou antre yon nouvo nimewo.",
+    "retryRecipients": "Rechaje benefisyè yo",
+
     "continueToPayment": "Kontinye pou peye",
     "transactionFee": "Frè tranzaksyon",
     "totalToPay": "Total pou peye",
@@ -486,7 +508,8 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "emailVerificationRequired": "Verifye imèl ou nan Kont anvan ou achte.",
     "rechargeRestricted": "Acha bloke sou kont sa a. Kontakte sipò pou revize restriksyon an. Istorik ak estati peman ki egziste yo toujou disponib.",
     "openAccount": "Louvri Kont",
-    "deviceRestricted": "Aparèy sa a lye ak yon kont ki anba revizyon. Kontakte sipò FlupFlap.",
+    "deviceRestricted":
+        "Aparèy sa a lye ak yon kont ki anba revizyon. Kontakte sipò FlupFlap.",
     "deviceAccountLimit": "Aparèy sa a rive nan limit kont yo. Sèvi ak kont ou deja genyen an oswa kontakte sipò.",
     "paymentAttemptLimit": "Twòp tantativ peman echwe. Tann 15 minit apre dènye echèk la, epi eseye ankò.",
     "rechargeLimitReached": "Ou rive nan limit acha yo. Tantativ ki echwe oswa anile yo konte tou. Eseye ankò pita oswa kontakte sipò.",
@@ -496,7 +519,8 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "purchaseEstimateConditions": "Sa aplike pou minit ak pake entènèt. Estimasyon an baze sou aktivite aktyèl ak total acha a; nouvo aktivite oswa revizyon kont lan ka chanje li. Pa gen peman otomatik.",
     "purchaseReviewRequired": "Restriksyon sa a pa gen lè deblokaj otomatik. Kontakte sipò pou revize kont lan.",
     "purchaseReduceAmount": "Diminye total acha a, frè ladan tou. Tann sèlman pap debloke montan sa a.",
-    "paymentCardLimit": "Ou rive nan limit kat yo. Kontakte sipò pou revize aksè peman.",
+    "paymentCardLimit":
+        "Ou rive nan limit kat yo. Kontakte sipò pou revize aksè peman.",
     "paymentOutcomeUnknown": "Rezilta peman an poko konfime. Tcheke estati a oswa re-eseye menm tantativ la.",
     "paymentStatusUnknown": "Estati peman an pa konnen",
     "paymentUnknownHelp": "Nou pa ka konfime si paj peman an te kreye. Tcheke estati a oswa re-eseye menm tantativ la anvan ou kòmanse yon lòt rechaj.",
@@ -676,6 +700,17 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "Email": "Imèl",
   },
   "fr": {
+    "catalogUnavailable":
+        "Les pays et opérateurs sont temporairement indisponibles. Réessayez.",
+    "sessionExpired": "Votre session a expiré. Reconnectez-vous.",
+    "networkUnavailable": "Vérifiez votre connexion et réessayez. Vos informations de recharge sont conservées.",
+    "rechargeUnavailable":
+        "La recharge est temporairement indisponible. Réessayez.",
+    "paymentsUnavailable": "Les moyens de paiement n’ont pas pu être vérifiés. Réessayez avant de continuer.",
+    "historyVerificationUnavailable": "L’historique n’a pas pu être vérifié. Réessayez cette vérification avant une nouvelle recharge.",
+    "recipientsUnavailable": "Les bénéficiaires enregistrés n’ont pas pu être chargés. Vous pouvez saisir un nouveau numéro.",
+    "retryRecipients": "Réessayer les bénéficiaires",
+
     "continueToPayment": "Continuer vers le paiement",
     "transactionFee": "Frais de transaction",
     "totalToPay": "Total à payer",
@@ -810,7 +845,8 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "quoteExpired": "Devis expiré. Demandez et vérifiez un nouveau devis.",
     "catalogChanged": "Catalogue modifié. Rechargez les produits et le devis.",
     "billingRequired": "Choisissez un pays de facturation avant de payer.",
-    "emailVerificationRequired": "Vérifiez votre adresse e-mail dans Compte avant tout achat.",
+    "emailVerificationRequired":
+        "Vérifiez votre adresse e-mail dans Compte avant tout achat.",
     "rechargeRestricted": "Les achats sont restreints sur ce compte. Contactez le support. L’historique et le statut des paiements restent accessibles.",
     "openAccount": "Ouvrir le compte",
     "deviceRestricted": "Cet appareil est lié à un compte en cours de vérification. Contactez le support FlupFlap.",
@@ -819,7 +855,8 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "rechargeLimitReached": "Limite d’achats atteinte. Les tentatives échouées et annulées comptent aussi. Réessayez plus tard ou contactez le support.",
     "purchaseResetsAt": "Accès aux achats estimé : {time}",
     "purchaseTimeRemaining": "Temps restant : {time}",
-    "purchaseWaitEnded": "Le délai estimé est écoulé. Réessayez pour vérifier l’accès.",
+    "purchaseWaitEnded":
+        "Le délai estimé est écoulé. Réessayez pour vérifier l’accès.",
     "purchaseEstimateConditions": "Valable pour le crédit et les forfaits Internet. Estimation selon l’activité actuelle et le total de l’achat ; une nouvelle activité ou une révision du compte peut la modifier. Aucun paiement automatique.",
     "purchaseReviewRequired": "Cette restriction n’a pas de délai de réinitialisation automatique. Contactez l’assistance pour une révision du compte.",
     "purchaseReduceAmount": "Réduisez le total de l’achat, frais compris. Attendre ne débloquera pas ce montant.",
@@ -1003,6 +1040,17 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "Email": "E-mail",
   },
   "es": {
+    "catalogUnavailable": "Los países y operadores no están disponibles temporalmente. Reintente.",
+    "sessionExpired": "Su sesión ha caducado. Inicie sesión de nuevo.",
+    "networkUnavailable":
+        "Compruebe su conexión y reintente. Sus datos de recarga se conservan.",
+    "rechargeUnavailable":
+        "Las recargas no están disponibles temporalmente. Reintente.",
+    "paymentsUnavailable": "No se pudieron verificar los métodos de pago. Reintente antes de continuar.",
+    "historyVerificationUnavailable": "No se pudo verificar el historial. Reintente la comprobación antes de una nueva recarga.",
+    "recipientsUnavailable": "No se pudieron cargar los destinatarios guardados. Puede introducir un número nuevo.",
+    "retryRecipients": "Reintentar destinatarios",
+
     "continueToPayment": "Continuar al pago",
     "transactionFee": "Comisión de transacción",
     "totalToPay": "Total a pagar",
@@ -1132,7 +1180,8 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "quoteExpired": "Presupuesto vencido. Solicite y revise uno nuevo.",
     "catalogChanged": "El catálogo cambió. Actualice productos y presupuesto.",
     "billingRequired": "Seleccione un país de facturación antes de pagar.",
-    "emailVerificationRequired": "Verifique su correo electrónico en Cuenta antes de comprar.",
+    "emailVerificationRequired":
+        "Verifique su correo electrónico en Cuenta antes de comprar.",
     "rechargeRestricted": "Las compras están restringidas en esta cuenta. Contacte con soporte. El historial y el estado de los pagos siguen disponibles.",
     "openAccount": "Abrir Cuenta",
     "deviceRestricted": "Este dispositivo está vinculado a una cuenta en revisión. Contacte con soporte de FlupFlap.",
@@ -1326,6 +1375,16 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "Email": "Correo electrónico",
   },
   "pt": {
+    "catalogUnavailable": "Países e operadoras estão temporariamente indisponíveis. Tente novamente.",
+    "sessionExpired": "Sua sessão expirou. Entre novamente.",
+    "networkUnavailable": "Verifique sua conexão e tente novamente. Os dados da recarga foram preservados.",
+    "rechargeUnavailable":
+        "As recargas estão temporariamente indisponíveis. Tente novamente.",
+    "paymentsUnavailable": "Não foi possível verificar os meios de pagamento. Tente novamente antes de continuar.",
+    "historyVerificationUnavailable": "Não foi possível verificar o histórico. Repita a verificação antes de uma nova recarga.",
+    "recipientsUnavailable": "Não foi possível carregar os destinatários salvos. Você pode inserir um novo número.",
+    "retryRecipients": "Tentar destinatários novamente",
+
     "continueToPayment": "Continuar para pagamento",
     "transactionFee": "Taxa de transação",
     "totalToPay": "Total a pagar",
@@ -1457,7 +1516,8 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "quoteExpired": "Cotação expirada. Solicite e revise uma nova.",
     "catalogChanged": "O catálogo mudou. Atualize produtos e cotação.",
     "billingRequired": "Selecione um país de cobrança antes de pagar.",
-    "emailVerificationRequired": "Verifique seu e-mail em Conta antes de comprar.",
+    "emailVerificationRequired":
+        "Verifique seu e-mail em Conta antes de comprar.",
     "rechargeRestricted": "As compras estão restritas nesta conta. Entre em contato com o suporte. O histórico e o status dos pagamentos continuam disponíveis.",
     "openAccount": "Abrir Conta",
     "deviceRestricted": "Este dispositivo está vinculado a uma conta em análise. Contate o suporte FlupFlap.",
@@ -1466,7 +1526,8 @@ const Map<String, Map<String, String>> flupFlapStrings = {
     "rechargeLimitReached": "Limite de compras atingido. Tentativas com falha e canceladas também contam. Tente mais tarde ou contate o suporte.",
     "purchaseResetsAt": "Acesso estimado para compras: {time}",
     "purchaseTimeRemaining": "Tempo restante: {time}",
-    "purchaseWaitEnded": "O prazo estimado terminou. Tente novamente para verificar o acesso.",
+    "purchaseWaitEnded":
+        "O prazo estimado terminou. Tente novamente para verificar o acesso.",
     "purchaseEstimateConditions": "Válido para recargas e pacotes de internet. Estimativa baseada na atividade atual e no total da compra; novas atividades ou análise da conta podem alterá-la. Nenhum pagamento é iniciado automaticamente.",
     "purchaseReviewRequired": "Esta restrição não tem horário de liberação automática. Contate o suporte para analisar a conta.",
     "purchaseReduceAmount": "Reduza o total da compra, incluindo taxas. Apenas esperar não liberará esse valor.",

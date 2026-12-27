@@ -42,6 +42,7 @@ void main() {
     adapter.transactionStatus = 'PENDING';
     adapter.paymentStatus = 'SESSION_CREATED';
     await journey.initialize();
+    await journey.retryRecipients();
     journey.setStatusPollingActive(false);
     final result = journey.result;
     final hosted = journey.hosted;

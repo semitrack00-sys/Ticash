@@ -685,7 +685,7 @@ void main() {
       adapter.unavailable = true;
       await tap(tester, find.widgetWithText(NavigationDestination, 'Recharge'));
       expect(
-        find.textContaining('Unable to complete this request'),
+        find.text('Recharge is temporarily unavailable. Please retry.'),
         findsOneWidget,
       );
       expect(find.text('Confirm sandbox recharge'), findsNothing);
